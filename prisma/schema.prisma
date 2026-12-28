@@ -1,0 +1,593 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  DETECTIVE_PLAYER
+  INVESTIGATOR
+  ADMIN
+}
+
+enum CaseStatus {
+  DRAFT
+  PENDING_APPROVAL
+  PUBLISHED
+  SOLVED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Difficulty {
+  ROOKIE
+  DETECTIVE
+  INSPECTOR
+  MASTERMIND
+}
+
+enum EvidenceType {
+  PHOTO
+  VIDEO
+  AUDIO
+  WEAPON
+  FINGERPRINT
+  DNA
+  PDF
+  MAP
+  CHAT
+  NOTE
+  CCTV
+}
+
+enum TheoryTier {
+  S
+  A
+  B
+  C
+  D
+}
+
+enum TheoryStatus {
+  SUBMITTED
+  VERIFIED_LEAD
+  PRIME_SOLVED_THEORY
+  UNDER_INVESTIGATION
+  DISCREDITED
+}
+
+enum PersonType {
+  SUSPECT
+  VICTIM
+  WITNESS
+}
+
+enum PriorityLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+// 1. ROLE
+model Role {
+  roleId      String   @id @default(uuid()) @map("role_id") @db.Uuid
+  roleName    UserRole @unique @map("role_name")
+  description String?
+
+  users User[]
+
+  @@map("dim_role")
+}
+
+// 2. USER
+model User {
+  userId       String   @id @default(uuid()) @map("user_id") @db.Uuid
+  roleId       String   @map("role_id") @db.Uuid
+  fullName     String   @map("full_name")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  profileImage String?  @map("profile_image")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  role            Role               @relation(fields: [roleId], references: [roleId])
+  sessions        Session[]
+  authoredCases   CaseFile[]
+  createdVersions CaseVersion[]
+  approvals       CaseApproval[]     @relation("CaseReviewer")
+  interrogations  Interrogation[]
+  notes           PlayerNote[]
+  pins            PlayerPin[]
+  theories        TheorySubmission[]
+  votes           TheoryVote[]
+  profile         PlayerProfile?
+  moderationLogs  ModerationLog[]
+  auditLogs       AuditLog[]
+
+  @@map("dim_user")
+}
+
+// 3. SESSION
+model Session {
+  sessionId String   @id @default(uuid()) @map("session_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [userId])
+
+  @@map("fact_session")
+}
+
+// 4. CASE FILE
+model CaseFile {
+  caseId               String         @id @default(uuid()) @map("case_id") @db.Uuid
+  authorId             String         @map("author_id") @db.Uuid
+  groundTruthSuspectId String?        @map("ground_truth_suspect_id") @db.Uuid
+  title                String
+  description          String?        @db.Text
+  crimeType            String         @map("crime_type")
+  location             String
+  incidentDate         DateTime       @map("incident_date")
+  difficulty           Difficulty
+  status               CaseStatus     @default(DRAFT)
+  priorityScore        Float?         @map("priority_score")
+  priorityLevel        PriorityLevel? @map("priority_level")
+  priorityReason       String?        @map("priority_reason") @db.Text
+  version              Int            @default(1)
+
+  author       User                    @relation(fields: [authorId], references: [userId])
+  groundTruth  Suspect?                @relation("GroundTruth", fields: [groundTruthSuspectId], references: [suspectId])
+  versions     CaseVersion[]
+  approvals    CaseApproval[]
+  people       Person[]
+  evidence     Evidence[]
+  crimeScene   CrimeScene?
+  hotspots     Hotspot[]
+  timeline     TimelineEvent[]
+  articles     NewspaperArticle[]
+  theories     TheorySubmission[]
+  intelligence CollectiveIntelligence?
+
+  @@map("dim_case_file")
+}
+
+// 5. CASE VERSION
+model CaseVersion {
+  versionId         String   @id @default(uuid()) @map("version_id") @db.Uuid
+  caseId            String   @map("case_id") @db.Uuid
+  versionNumber     Int      @map("version_number")
+  changeDescription String?  @map("change_description") @db.Text
+  createdBy         String   @map("created_by") @db.Uuid
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  case    CaseFile @relation(fields: [caseId], references: [caseId])
+  creator User     @relation(fields: [createdBy], references: [userId])
+
+  @@unique([caseId, versionNumber])
+  @@map("fact_case_version")
+}
+
+// 6. CASE APPROVAL
+model CaseApproval {
+  approvalId String         @id @default(uuid()) @map("approval_id") @db.Uuid
+  caseId     String         @map("case_id") @db.Uuid
+  reviewerId String         @map("reviewer_id") @db.Uuid
+  status     ApprovalStatus @default(PENDING)
+  remarks    String?        @db.Text
+  reviewedAt DateTime?      @map("reviewed_at")
+
+  case     CaseFile @relation(fields: [caseId], references: [caseId])
+  reviewer User     @relation("CaseReviewer", fields: [reviewerId], references: [userId])
+
+  @@map("fact_case_approval")
+}
+
+// 7. PERSON
+model Person {
+  personId  String     @id @default(uuid()) @map("person_id") @db.Uuid
+  caseId    String     @map("case_id") @db.Uuid
+  fullName  String     @map("full_name")
+  age       Int?
+  gender    String?
+  biography String?    @db.Text
+  type      PersonType
+
+  case    CaseFile @relation(fields: [caseId], references: [caseId])
+  suspect Suspect?
+  victim  Victim?
+  witness Witness?
+
+  @@map("dim_person")
+}
+
+// 8. SUSPECT
+model Suspect {
+  suspectId  String  @id @default(uuid()) @map("suspect_id") @db.Uuid
+  personId   String  @unique @map("person_id") @db.Uuid
+  motive     String? @db.Text
+  alibi      String? @db.Text
+  riskLevel  String? @map("risk_level")
+  transcript String? @db.Text
+  isCulprit  Boolean @default(false) @map("is_culprit")
+
+  person            Person                   @relation(fields: [personId], references: [personId])
+  groundTruthCases  CaseFile[]               @relation("GroundTruth")
+  interrogations    Interrogation[]
+  theories          TheorySubmission[]
+  pins              PlayerPin[]
+  collectiveRecords CollectiveIntelligence[]
+
+  @@map("dim_suspect")
+}
+
+// 9. VICTIM
+model Victim {
+  victimId       String  @id @default(uuid()) @map("victim_id") @db.Uuid
+  personId       String  @unique @map("person_id") @db.Uuid
+  medicalHistory String? @map("medical_history") @db.Text
+  causeOfDeath   String? @map("cause_of_death")
+
+  person Person @relation(fields: [personId], references: [personId])
+
+  @@map("dim_victim")
+}
+
+// 10. WITNESS
+model Witness {
+  witnessId        String  @id @default(uuid()) @map("witness_id") @db.Uuid
+  personId         String  @unique @map("person_id") @db.Uuid
+  statement        String? @db.Text
+  reliabilityScore Float?  @map("reliability_score")
+  emotionAnalysis  String? @map("emotion_analysis") @db.Text
+
+  person Person @relation(fields: [personId], references: [personId])
+
+  @@map("dim_witness")
+}
+
+// 11. EVIDENCE
+model Evidence {
+  evidenceId      String       @id @default(uuid()) @map("evidence_id") @db.Uuid
+  caseId          String       @map("case_id") @db.Uuid
+  title           String
+  description     String?      @db.Text
+  evidenceType    EvidenceType @map("evidence_type")
+  importance      Int?
+  isLocked        Boolean      @default(false) @map("is_locked")
+  forensicDetails String?      @map("forensic_details") @db.Text
+  tags            Json?
+
+  case     CaseFile          @relation(fields: [caseId], references: [caseId])
+  assets   EvidenceAsset[]
+  hotspots HotspotEvidence[]
+  theories TheoryEvidence[]
+  pins     PlayerPin[]
+
+  @@map("dim_evidence")
+}
+
+// 12. EVIDENCE ASSET
+model EvidenceAsset {
+  assetId    String @id @default(uuid()) @map("asset_id") @db.Uuid
+  evidenceId String @map("evidence_id") @db.Uuid
+  fileUrl    String @map("file_url")
+  fileType   String @map("file_type")
+  fileName   String @map("file_name")
+
+  evidence Evidence @relation(fields: [evidenceId], references: [evidenceId])
+
+  @@map("dim_evidence_asset")
+}
+
+// 13. CRIME SCENE
+model CrimeScene {
+  sceneId          String  @id @default(uuid()) @map("scene_id") @db.Uuid
+  caseId           String  @unique @map("case_id") @db.Uuid
+  lighting         String?
+  weather          String?
+  sound            String?
+  sceneDescription String? @map("scene_description") @db.Text
+
+  case     CaseFile  @relation(fields: [caseId], references: [caseId])
+  hotspots Hotspot[]
+
+  @@map("dim_crime_scene")
+}
+
+// 14. HOTSPOT
+model Hotspot {
+  hotspotId   String  @id @default(uuid()) @map("hotspot_id") @db.Uuid
+  caseId      String  @map("case_id") @db.Uuid
+  sceneId     String  @map("scene_id") @db.Uuid
+  hotspotName String  @map("hotspot_name")
+  positionX   Float   @map("position_x")
+  positionY   Float   @map("position_y")
+  hotspotType String  @map("hotspot_type")
+  description String? @db.Text
+
+  case     CaseFile          @relation(fields: [caseId], references: [caseId])
+  scene    CrimeScene        @relation(fields: [sceneId], references: [sceneId])
+  evidence HotspotEvidence[]
+
+  @@map("dim_hotspot")
+}
+
+// 15. HOTSPOT EVIDENCE
+model HotspotEvidence {
+  hotspotId  String @map("hotspot_id") @db.Uuid
+  evidenceId String @map("evidence_id") @db.Uuid
+
+  hotspot  Hotspot  @relation(fields: [hotspotId], references: [hotspotId])
+  evidence Evidence @relation(fields: [evidenceId], references: [evidenceId])
+
+  @@id([hotspotId, evidenceId])
+  @@map("bridge_hotspot_evidence")
+}
+
+// 16. TIMELINE EVENT
+model TimelineEvent {
+  eventId        String   @id @default(uuid()) @map("event_id") @db.Uuid
+  caseId         String   @map("case_id") @db.Uuid
+  eventTitle     String   @map("event_title")
+  description    String?  @db.Text
+  eventDate      DateTime @map("event_date")
+  sequenceNumber Int      @map("sequence_number")
+
+  case CaseFile @relation(fields: [caseId], references: [caseId])
+
+  @@map("fact_timeline_event")
+}
+
+// 17. INTERROGATION
+model Interrogation {
+  interrogationId String   @id @default(uuid()) @map("interrogation_id") @db.Uuid
+  playerId        String   @map("player_id") @db.Uuid
+  suspectId       String   @map("suspect_id") @db.Uuid
+  caseId          String   @map("case_id") @db.Uuid
+  question        String   @db.Text
+  answer          String   @db.Text
+  emotion         String?
+  defensiveness   Int
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  player  User    @relation(fields: [playerId], references: [userId])
+  suspect Suspect @relation(fields: [suspectId], references: [suspectId])
+
+  @@map("fact_interrogation")
+}
+
+// 18. PLAYER NOTE
+model PlayerNote {
+  noteId    String   @id @default(uuid()) @map("note_id") @db.Uuid
+  playerId  String   @map("player_id") @db.Uuid
+  caseId    String   @map("case_id") @db.Uuid
+  title     String
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  player User @relation(fields: [playerId], references: [userId])
+
+  @@map("fact_player_note")
+}
+
+// 19. PLAYER PIN
+model PlayerPin {
+  pinId      String  @id @default(uuid()) @map("pin_id") @db.Uuid
+  playerId   String  @map("player_id") @db.Uuid
+  caseId     String  @map("case_id") @db.Uuid
+  evidenceId String? @map("evidence_id") @db.Uuid
+  suspectId  String? @map("suspect_id") @db.Uuid
+
+  player   User      @relation(fields: [playerId], references: [userId])
+  evidence Evidence? @relation(fields: [evidenceId], references: [evidenceId])
+  suspect  Suspect?  @relation(fields: [suspectId], references: [suspectId])
+
+  @@map("fact_player_pin")
+}
+
+// 20. NEWSPAPER ARTICLE
+model NewspaperArticle {
+  articleId      String    @id @default(uuid()) @map("article_id") @db.Uuid
+  caseId         String    @map("case_id") @db.Uuid
+  headline       String
+  source         String
+  publishDate    DateTime? @map("publish_date")
+  snippet        String?   @db.Text
+  articleUrl     String?   @map("article_url")
+  relevanceScore Float?    @map("relevance_score")
+  searchQuery    String?   @map("search_query")
+
+  case CaseFile @relation(fields: [caseId], references: [caseId])
+
+  @@map("dim_newspaper_article")
+}
+
+// 21. THEORY SUBMISSION
+model TheorySubmission {
+  theoryId           String       @id @default(uuid()) @map("theory_id") @db.Uuid
+  caseId             String       @map("case_id") @db.Uuid
+  playerId           String       @map("player_id") @db.Uuid
+  primarySuspectId   String       @map("primary_suspect_id") @db.Uuid
+  explanation        String       @db.Text
+  confidenceScore    Int          @map("confidence_score")
+  alternativeTheory  String?      @map("alternative_theory") @db.Text
+  totalScore         Float?       @map("total_score")
+  rankTier           TheoryTier?  @map("rank_tier")
+  verificationStatus TheoryStatus @default(SUBMITTED) @map("verification_status")
+  submittedAt        DateTime     @default(now()) @map("submitted_at")
+
+  case        CaseFile           @relation(fields: [caseId], references: [caseId])
+  player      User               @relation(fields: [playerId], references: [userId])
+  suspect     Suspect            @relation(fields: [primarySuspectId], references: [suspectId])
+  evidence    TheoryEvidence[]
+  evaluations TheoryEvaluation[]
+  votes       TheoryVote[]
+
+  @@map("fact_theory_submission")
+}
+
+// 22. THEORY EVIDENCE
+model TheoryEvidence {
+  theoryId   String @map("theory_id") @db.Uuid
+  evidenceId String @map("evidence_id") @db.Uuid
+
+  theory   TheorySubmission @relation(fields: [theoryId], references: [theoryId])
+  evidence Evidence         @relation(fields: [evidenceId], references: [evidenceId])
+
+  @@id([theoryId, evidenceId])
+  @@map("bridge_theory_evidence")
+}
+
+// 23. THEORY EVALUATION
+model TheoryEvaluation {
+  evaluationId    String  @id @default(uuid()) @map("evaluation_id") @db.Uuid
+  theoryId        String  @map("theory_id") @db.Uuid
+  logicScore      Float?  @map("logic_score")
+  evidenceScore   Float?  @map("evidence_score")
+  timelineScore   Float?  @map("timeline_score")
+  creativityScore Float?  @map("creativity_score")
+  overallScore    Float?  @map("overall_score")
+  feedback        String? @db.Text
+  strengths       Json?
+  weaknesses      Json?
+  uncoveredLeads  Json?   @map("uncovered_leads")
+
+  theory TheorySubmission @relation(fields: [theoryId], references: [theoryId])
+
+  @@map("fact_theory_evaluation")
+}
+
+// 24. COLLECTIVE INTELLIGENCE
+model CollectiveIntelligence {
+  intelligenceId      String   @id @default(uuid()) @map("intelligence_id") @db.Uuid
+  caseId              String   @unique @map("case_id") @db.Uuid
+  totalSubmissions    Int      @default(0) @map("total_submissions")
+  suspectBreakdown    Json?    @map("suspect_breakdown")
+  mostCommonSuspectId String?  @map("most_common_suspect_id") @db.Uuid
+  topEvidenceUsed     Json?    @map("top_evidence_used")
+  theoryClusters      Json?    @map("theory_clusters")
+  policeSummary       String?  @map("police_summary") @db.Text
+  confidenceLevel     Float?   @map("confidence_level")
+  generatedAt         DateTime @default(now()) @map("generated_at")
+
+  case          CaseFile @relation(fields: [caseId], references: [caseId])
+  commonSuspect Suspect? @relation(fields: [mostCommonSuspectId], references: [suspectId])
+
+  @@map("fact_collective_intelligence")
+}
+
+// 25. THEORY VOTE
+model TheoryVote {
+  voteId    String   @id @default(uuid()) @map("vote_id") @db.Uuid
+  theoryId  String   @map("theory_id") @db.Uuid
+  playerId  String   @map("player_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  theory TheorySubmission @relation(fields: [theoryId], references: [theoryId])
+  player User             @relation(fields: [playerId], references: [userId])
+
+  @@unique([theoryId, playerId])
+  @@map("fact_theory_vote")
+}
+
+// 26. PLAYER PROFILE
+model PlayerProfile {
+  profileId      String @id @default(uuid()) @map("profile_id") @db.Uuid
+  userId         String @unique @map("user_id") @db.Uuid
+  totalXP        Int    @default(0) @map("total_xp")
+  level          Int    @default(1)
+  rank           String @default("Rookie Sleuth")
+  coins          Int    @default(0)
+  streakDays     Int    @default(0) @map("streak_days")
+  completedCases Int    @default(0) @map("completed_cases")
+
+  user         User                @relation(fields: [userId], references: [userId])
+  transactions XPTransaction[]
+  achievements PlayerAchievement[]
+
+  @@map("dim_player_profile")
+}
+
+// 27. ACHIEVEMENT
+model Achievement {
+  achievementId   String @id @default(uuid()) @map("achievement_id") @db.Uuid
+  achievementName String @unique @map("achievement_name")
+  description     String @db.Text
+  xpReward        Int    @default(0) @map("xp_reward")
+  condition       String @db.Text
+
+  players PlayerAchievement[]
+
+  @@map("dim_achievement")
+}
+
+// 28. PLAYER ACHIEVEMENT
+model PlayerAchievement {
+  playerAchievementId String   @id @default(uuid()) @map("player_achievement_id") @db.Uuid
+  playerId            String   @map("player_id") @db.Uuid
+  achievementId       String   @map("achievement_id") @db.Uuid
+  unlockedAt          DateTime @default(now()) @map("unlocked_at")
+
+  player      PlayerProfile @relation(fields: [playerId], references: [profileId])
+  achievement Achievement   @relation(fields: [achievementId], references: [achievementId])
+
+  @@unique([playerId, achievementId])
+  @@map("bridge_player_achievement")
+}
+
+// 29. XP TRANSACTION
+model XPTransaction {
+  transactionId String   @id @default(uuid()) @map("transaction_id") @db.Uuid
+  playerId      String   @map("player_id") @db.Uuid
+  activityType  String   @map("activity_type")
+  referenceId   String?  @map("reference_id") @db.Uuid
+  xpEarned      Int      @map("xp_earned")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  player PlayerProfile @relation(fields: [playerId], references: [profileId])
+
+  @@map("fact_xp_transaction")
+}
+
+// 30. MODERATION LOG
+model ModerationLog {
+  moderationId String   @id @default(uuid()) @map("moderation_id") @db.Uuid
+  adminId      String   @map("admin_id") @db.Uuid
+  caseId       String   @map("case_id") @db.Uuid
+  action       String
+  reason       String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  admin User @relation(fields: [adminId], references: [userId])
+
+  @@map("fact_moderation_log")
+}
+
+// 31. AUDIT LOG
+model AuditLog {
+  auditId    String   @id @default(uuid()) @map("audit_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [userId])
+
+  @@map("fact_audit_log")
+}
