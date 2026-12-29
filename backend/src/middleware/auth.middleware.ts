@@ -6,10 +6,12 @@ import { prisma } from "../config/prisma";
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
+import type { UserRole } from "../../generated/prisma/enums";
+
 export interface AuthRequest extends Request {
   user?: {
     userId: string;
-    role: string;
+    role: UserRole;
   };
 }
 
