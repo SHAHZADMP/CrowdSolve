@@ -245,7 +245,9 @@ export const EvidenceAssetScalarFieldEnum = {
   evidenceId: 'evidenceId',
   fileUrl: 'fileUrl',
   fileType: 'fileType',
-  fileName: 'fileName'
+  fileName: 'fileName',
+  cloudinaryPublicId: 'cloudinaryPublicId',
+  cloudinaryResourceType: 'cloudinaryResourceType'
 } as const
 
 export type EvidenceAssetScalarFieldEnum = (typeof EvidenceAssetScalarFieldEnum)[keyof typeof EvidenceAssetScalarFieldEnum]

@@ -287,6 +287,8 @@ model EvidenceAsset {
   fileUrl    String @map("file_url")
   fileType   String @map("file_type")
   fileName   String @map("file_name")
+  cloudinaryPublicId String? @map("cloudinary_public_id")
+  cloudinaryResourceType String? @map("cloudinary_resource_type")
 
   evidence Evidence @relation(fields: [evidenceId], references: [evidenceId])
 

@@ -30,6 +30,8 @@ export type EvidenceAssetMinAggregateOutputType = {
   fileUrl: string | null
   fileType: string | null
   fileName: string | null
+  cloudinaryPublicId: string | null
+  cloudinaryResourceType: string | null
 }
 
 export type EvidenceAssetMaxAggregateOutputType = {
@@ -38,6 +40,8 @@ export type EvidenceAssetMaxAggregateOutputType = {
   fileUrl: string | null
   fileType: string | null
   fileName: string | null
+  cloudinaryPublicId: string | null
+  cloudinaryResourceType: string | null
 }
 
 export type EvidenceAssetCountAggregateOutputType = {
@@ -46,6 +50,8 @@ export type EvidenceAssetCountAggregateOutputType = {
   fileUrl: number
   fileType: number
   fileName: number
+  cloudinaryPublicId: number
+  cloudinaryResourceType: number
   _all: number
 }
 
@@ -56,6 +62,8 @@ export type EvidenceAssetMinAggregateInputType = {
   fileUrl?: true
   fileType?: true
   fileName?: true
+  cloudinaryPublicId?: true
+  cloudinaryResourceType?: true
 }
 
 export type EvidenceAssetMaxAggregateInputType = {
@@ -64,6 +72,8 @@ export type EvidenceAssetMaxAggregateInputType = {
   fileUrl?: true
   fileType?: true
   fileName?: true
+  cloudinaryPublicId?: true
+  cloudinaryResourceType?: true
 }
 
 export type EvidenceAssetCountAggregateInputType = {
@@ -72,6 +82,8 @@ export type EvidenceAssetCountAggregateInputType = {
   fileUrl?: true
   fileType?: true
   fileName?: true
+  cloudinaryPublicId?: true
+  cloudinaryResourceType?: true
   _all?: true
 }
 
@@ -153,6 +165,8 @@ export type EvidenceAssetGroupByOutputType = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId: string | null
+  cloudinaryResourceType: string | null
   _count: EvidenceAssetCountAggregateOutputType | null
   _min: EvidenceAssetMinAggregateOutputType | null
   _max: EvidenceAssetMaxAggregateOutputType | null
@@ -182,6 +196,8 @@ export type EvidenceAssetWhereInput = {
   fileUrl?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileType?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileName?: Prisma.StringFilter<"EvidenceAsset"> | string
+  cloudinaryPublicId?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
+  cloudinaryResourceType?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
   evidence?: Prisma.XOR<Prisma.EvidenceScalarRelationFilter, Prisma.EvidenceWhereInput>
 }
 
@@ -191,6 +207,8 @@ export type EvidenceAssetOrderByWithRelationInput = {
   fileUrl?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  cloudinaryPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  cloudinaryResourceType?: Prisma.SortOrderInput | Prisma.SortOrder
   evidence?: Prisma.EvidenceOrderByWithRelationInput
 }
 
@@ -203,6 +221,8 @@ export type EvidenceAssetWhereUniqueInput = Prisma.AtLeast<{
   fileUrl?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileType?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileName?: Prisma.StringFilter<"EvidenceAsset"> | string
+  cloudinaryPublicId?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
+  cloudinaryResourceType?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
   evidence?: Prisma.XOR<Prisma.EvidenceScalarRelationFilter, Prisma.EvidenceWhereInput>
 }, "assetId">
 
@@ -212,6 +232,8 @@ export type EvidenceAssetOrderByWithAggregationInput = {
   fileUrl?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  cloudinaryPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  cloudinaryResourceType?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EvidenceAssetCountOrderByAggregateInput
   _max?: Prisma.EvidenceAssetMaxOrderByAggregateInput
   _min?: Prisma.EvidenceAssetMinOrderByAggregateInput
@@ -226,6 +248,8 @@ export type EvidenceAssetScalarWhereWithAggregatesInput = {
   fileUrl?: Prisma.StringWithAggregatesFilter<"EvidenceAsset"> | string
   fileType?: Prisma.StringWithAggregatesFilter<"EvidenceAsset"> | string
   fileName?: Prisma.StringWithAggregatesFilter<"EvidenceAsset"> | string
+  cloudinaryPublicId?: Prisma.StringNullableWithAggregatesFilter<"EvidenceAsset"> | string | null
+  cloudinaryResourceType?: Prisma.StringNullableWithAggregatesFilter<"EvidenceAsset"> | string | null
 }
 
 export type EvidenceAssetCreateInput = {
@@ -233,6 +257,8 @@ export type EvidenceAssetCreateInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
   evidence: Prisma.EvidenceCreateNestedOneWithoutAssetsInput
 }
 
@@ -242,6 +268,8 @@ export type EvidenceAssetUncheckedCreateInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
 }
 
 export type EvidenceAssetUpdateInput = {
@@ -249,6 +277,8 @@ export type EvidenceAssetUpdateInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   evidence?: Prisma.EvidenceUpdateOneRequiredWithoutAssetsNestedInput
 }
 
@@ -258,6 +288,8 @@ export type EvidenceAssetUncheckedUpdateInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EvidenceAssetCreateManyInput = {
@@ -266,6 +298,8 @@ export type EvidenceAssetCreateManyInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
 }
 
 export type EvidenceAssetUpdateManyMutationInput = {
@@ -273,6 +307,8 @@ export type EvidenceAssetUpdateManyMutationInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EvidenceAssetUncheckedUpdateManyInput = {
@@ -281,6 +317,8 @@ export type EvidenceAssetUncheckedUpdateManyInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EvidenceAssetListRelationFilter = {
@@ -299,6 +337,8 @@ export type EvidenceAssetCountOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  cloudinaryPublicId?: Prisma.SortOrder
+  cloudinaryResourceType?: Prisma.SortOrder
 }
 
 export type EvidenceAssetMaxOrderByAggregateInput = {
@@ -307,6 +347,8 @@ export type EvidenceAssetMaxOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  cloudinaryPublicId?: Prisma.SortOrder
+  cloudinaryResourceType?: Prisma.SortOrder
 }
 
 export type EvidenceAssetMinOrderByAggregateInput = {
@@ -315,6 +357,8 @@ export type EvidenceAssetMinOrderByAggregateInput = {
   fileUrl?: Prisma.SortOrder
   fileType?: Prisma.SortOrder
   fileName?: Prisma.SortOrder
+  cloudinaryPublicId?: Prisma.SortOrder
+  cloudinaryResourceType?: Prisma.SortOrder
 }
 
 export type EvidenceAssetCreateNestedManyWithoutEvidenceInput = {
@@ -364,6 +408,8 @@ export type EvidenceAssetCreateWithoutEvidenceInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
 }
 
 export type EvidenceAssetUncheckedCreateWithoutEvidenceInput = {
@@ -371,6 +417,8 @@ export type EvidenceAssetUncheckedCreateWithoutEvidenceInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
 }
 
 export type EvidenceAssetCreateOrConnectWithoutEvidenceInput = {
@@ -408,6 +456,8 @@ export type EvidenceAssetScalarWhereInput = {
   fileUrl?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileType?: Prisma.StringFilter<"EvidenceAsset"> | string
   fileName?: Prisma.StringFilter<"EvidenceAsset"> | string
+  cloudinaryPublicId?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
+  cloudinaryResourceType?: Prisma.StringNullableFilter<"EvidenceAsset"> | string | null
 }
 
 export type EvidenceAssetCreateManyEvidenceInput = {
@@ -415,6 +465,8 @@ export type EvidenceAssetCreateManyEvidenceInput = {
   fileUrl: string
   fileType: string
   fileName: string
+  cloudinaryPublicId?: string | null
+  cloudinaryResourceType?: string | null
 }
 
 export type EvidenceAssetUpdateWithoutEvidenceInput = {
@@ -422,6 +474,8 @@ export type EvidenceAssetUpdateWithoutEvidenceInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EvidenceAssetUncheckedUpdateWithoutEvidenceInput = {
@@ -429,6 +483,8 @@ export type EvidenceAssetUncheckedUpdateWithoutEvidenceInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EvidenceAssetUncheckedUpdateManyWithoutEvidenceInput = {
@@ -436,6 +492,8 @@ export type EvidenceAssetUncheckedUpdateManyWithoutEvidenceInput = {
   fileUrl?: Prisma.StringFieldUpdateOperationsInput | string
   fileType?: Prisma.StringFieldUpdateOperationsInput | string
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  cloudinaryPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cloudinaryResourceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -446,6 +504,8 @@ export type EvidenceAssetSelect<ExtArgs extends runtime.Types.Extensions.Interna
   fileUrl?: boolean
   fileType?: boolean
   fileName?: boolean
+  cloudinaryPublicId?: boolean
+  cloudinaryResourceType?: boolean
   evidence?: boolean | Prisma.EvidenceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["evidenceAsset"]>
 
@@ -455,6 +515,8 @@ export type EvidenceAssetSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   fileUrl?: boolean
   fileType?: boolean
   fileName?: boolean
+  cloudinaryPublicId?: boolean
+  cloudinaryResourceType?: boolean
   evidence?: boolean | Prisma.EvidenceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["evidenceAsset"]>
 
@@ -464,6 +526,8 @@ export type EvidenceAssetSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   fileUrl?: boolean
   fileType?: boolean
   fileName?: boolean
+  cloudinaryPublicId?: boolean
+  cloudinaryResourceType?: boolean
   evidence?: boolean | Prisma.EvidenceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["evidenceAsset"]>
 
@@ -473,9 +537,11 @@ export type EvidenceAssetSelectScalar = {
   fileUrl?: boolean
   fileType?: boolean
   fileName?: boolean
+  cloudinaryPublicId?: boolean
+  cloudinaryResourceType?: boolean
 }
 
-export type EvidenceAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"assetId" | "evidenceId" | "fileUrl" | "fileType" | "fileName", ExtArgs["result"]["evidenceAsset"]>
+export type EvidenceAssetOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"assetId" | "evidenceId" | "fileUrl" | "fileType" | "fileName" | "cloudinaryPublicId" | "cloudinaryResourceType", ExtArgs["result"]["evidenceAsset"]>
 export type EvidenceAssetInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   evidence?: boolean | Prisma.EvidenceDefaultArgs<ExtArgs>
 }
@@ -497,6 +563,8 @@ export type $EvidenceAssetPayload<ExtArgs extends runtime.Types.Extensions.Inter
     fileUrl: string
     fileType: string
     fileName: string
+    cloudinaryPublicId: string | null
+    cloudinaryResourceType: string | null
   }, ExtArgs["result"]["evidenceAsset"]>
   composites: {}
 }
@@ -926,6 +994,8 @@ export interface EvidenceAssetFieldRefs {
   readonly fileUrl: Prisma.FieldRef<"EvidenceAsset", 'String'>
   readonly fileType: Prisma.FieldRef<"EvidenceAsset", 'String'>
   readonly fileName: Prisma.FieldRef<"EvidenceAsset", 'String'>
+  readonly cloudinaryPublicId: Prisma.FieldRef<"EvidenceAsset", 'String'>
+  readonly cloudinaryResourceType: Prisma.FieldRef<"EvidenceAsset", 'String'>
 }
     
 
