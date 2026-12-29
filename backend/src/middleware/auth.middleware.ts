@@ -37,10 +37,13 @@ export const authenticate = async (
 
     const decoded = jwt.verify(token, secret);
 
-    if (typeof decoded === "string" || !decoded.sub) {
-      res.status(401).json({ message: "Invalid token" });
-      return;
-    }
+    if (
+  typeof decoded === "string" ||
+  typeof decoded.userId !== "string"
+) {
+  res.status(401).json({ message: "Invalid token" });
+  return;
+}
 
     const session = await prisma.session.findFirst({
       where: {
